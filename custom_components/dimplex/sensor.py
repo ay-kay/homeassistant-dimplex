@@ -15,6 +15,9 @@ from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
     UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfPressure,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolumeFlowRate,
@@ -44,6 +47,10 @@ class DimplexSensorEntityDescription(SensorEntityDescription):
 
     variable_id: str
     scale: float = 1.0
+    # Added after scaling, for settings stored as a shifted raw value.
+    offset: float = 0.0
+    # Skip the entity when the controller does not know the variable.
+    optional: bool = False
     value_map: dict[str, str] | None = None
     # When set, the value is combined from a low word (variable_id) and this
     # high word: value = high * 10000 + low (see coordinator.get_combined_value).
@@ -379,6 +386,103 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         value_map=WW_REQUEST_STATUS_MAP,
         icon="mdi:water-boiler",
     ),
+    # Operating data
+    DimplexSensorEntityDescription(
+        key="temperature_outdoor",
+        optional=True,
+        variable_id=VarID.TEMP_OUTDOOR,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="electrical_power",
+        optional=True,
+        variable_id=VarID.ELECTRICAL_POWER,
+        scale=10,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="thermal_power",
+        optional=True,
+        variable_id=VarID.THERMAL_POWER,
+        scale=10,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="compressor_frequency",
+        optional=True,
+        variable_id=VarID.COMPRESSOR_FREQUENCY,
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="flow_rate",
+        optional=True,
+        variable_id=VarID.FLOW_RATE,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="system_pressure",
+        optional=True,
+        variable_id=VarID.SYSTEM_PRESSURE,
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.BAR,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="second_heat_generator_runtime",
+        optional=True,
+        variable_id=VarID.SECOND_HEAT_GENERATOR_RUNTIME,
+        icon="mdi:timer",
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    # Settings, shown read only
+    DimplexSensorEntityDescription(
+        key="heating_curve_endpoint",
+        optional=True,
+        variable_id=VarID.HEATING_CURVE_ENDPOINT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="heating_curve_shift",
+        optional=True,
+        variable_id=VarID.HEATING_CURVE_SHIFT,
+        offset=-19,
+        icon="mdi:chart-bell-curve",
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="heating_hysteresis",
+        optional=True,
+        variable_id=VarID.HEATING_HYSTERESIS,
+        icon="mdi:thermometer-lines",
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="second_heat_generator_limit",
+        optional=True,
+        variable_id=VarID.SECOND_HEAT_GENERATOR_LIMIT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
 )
 
 
@@ -393,6 +497,8 @@ async def async_setup_entry(
     async_add_entities(
         DimplexSensor(coordinator, description)
         for description in SENSOR_DESCRIPTIONS
+        if not description.optional
+        or coordinator.is_supported(description.variable_id)
     )
 
 
@@ -437,7 +543,10 @@ class DimplexSensor(CoordinatorEntity[DimplexCoordinator], SensorEntity):
                 scale=desc.scale,
             )
 
-        return self.coordinator.get_value(
+        value = self.coordinator.get_value(
             desc.variable_id,
             scale=desc.scale,
         )
+        if value is not None and desc.offset:
+            return float(value) + desc.offset
+        return value

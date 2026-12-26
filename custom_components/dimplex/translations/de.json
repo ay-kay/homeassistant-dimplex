@@ -214,6 +214,39 @@
       },
       "hot_water_status": {
         "name": "Warmwasser-Status"
+      },
+      "temperature_outdoor": {
+        "name": "Außentemperatur"
+      },
+      "electrical_power": {
+        "name": "Elektrische Leistung"
+      },
+      "thermal_power": {
+        "name": "Heizleistung"
+      },
+      "compressor_frequency": {
+        "name": "Verdichter Frequenz"
+      },
+      "flow_rate": {
+        "name": "Durchfluss"
+      },
+      "system_pressure": {
+        "name": "Anlagendruck"
+      },
+      "second_heat_generator_runtime": {
+        "name": "2. Wärmeerzeuger Laufzeit"
+      },
+      "heating_curve_endpoint": {
+        "name": "Heizkurvenendpunkt"
+      },
+      "heating_curve_shift": {
+        "name": "Heizkurve Parallelverschiebung"
+      },
+      "heating_hysteresis": {
+        "name": "Heizkreis Hysterese"
+      },
+      "second_heat_generator_limit": {
+        "name": "2. Wärmeerzeuger Grenztemperatur"
       }
     },
     "switch": {

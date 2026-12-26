@@ -88,6 +88,24 @@ Diese Integration wurde getestet mit:
 | `sensor.dimplex_heat_pump_block_reason` | Sperrgrund der Wärmepumpe (z. B. EVU Sperre, Hochdruck) |
 | `sensor.dimplex_heat_pump_fault` | Störung (No fault bzw. Fehlercode, Diagnose) |
 
+### Sensoren - Betriebsdaten und Einstellungen
+
+Nur lesend. Ein Sensor wird nur angelegt, wenn der Wärmepumpenmanager die Variable kennt.
+
+| Entity | Beschreibung |
+|--------|--------------|
+| `sensor.dimplex_heat_pump_temperature_outdoor` | Außentemperatur |
+| `sensor.dimplex_heat_pump_electrical_power` | Elektrische Leistung (W) |
+| `sensor.dimplex_heat_pump_thermal_power` | Heizleistung (W) |
+| `sensor.dimplex_heat_pump_compressor_frequency` | Verdichter Frequenz |
+| `sensor.dimplex_heat_pump_flow_rate` | Durchfluss |
+| `sensor.dimplex_heat_pump_system_pressure` | Anlagendruck |
+| `sensor.dimplex_heat_pump_second_heat_generator_runtime` | 2. Wärmeerzeuger Laufzeit (Stunden, z. B. Heizstab) |
+| `sensor.dimplex_heat_pump_heating_curve_endpoint` | Heizkurvenendpunkt |
+| `sensor.dimplex_heat_pump_heating_curve_shift` | Heizkurve Parallelverschiebung (K, 0 = keine Verschiebung) |
+| `sensor.dimplex_heat_pump_heating_hysteresis` | Heizkreis Hysterese |
+| `sensor.dimplex_heat_pump_second_heat_generator_limit` | 2. Wärmeerzeuger Grenztemperatur (darunter darf der 2. Wärmeerzeuger laufen) |
+
 ### Steuerung
 
 | Entity | Beschreibung |

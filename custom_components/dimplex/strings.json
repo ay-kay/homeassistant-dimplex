@@ -114,6 +114,39 @@
       },
       "hot_water_status": {
         "name": "Hot Water Status"
+      },
+      "temperature_outdoor": {
+        "name": "Outdoor Temperature"
+      },
+      "electrical_power": {
+        "name": "Electrical Power"
+      },
+      "thermal_power": {
+        "name": "Thermal Power"
+      },
+      "compressor_frequency": {
+        "name": "Compressor Frequency"
+      },
+      "flow_rate": {
+        "name": "Flow Rate"
+      },
+      "system_pressure": {
+        "name": "System Pressure"
+      },
+      "second_heat_generator_runtime": {
+        "name": "Second Heat Generator Runtime"
+      },
+      "heating_curve_endpoint": {
+        "name": "Heating Curve End Point"
+      },
+      "heating_curve_shift": {
+        "name": "Heating Curve Shift"
+      },
+      "heating_hysteresis": {
+        "name": "Heating Hysteresis"
+      },
+      "second_heat_generator_limit": {
+        "name": "Second Heat Generator Limit Temperature"
       }
     },
     "water_heater": {

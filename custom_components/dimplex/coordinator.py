@@ -70,6 +70,13 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.error("API error: %s", err)
             raise UpdateFailed(f"API error: {err}") from err
 
+    def is_supported(self, variable_id: str) -> bool:
+        """Return False if the controller does not know the variable.
+
+        The cloud answers such variables with a per-variable status of 400.
+        """
+        return (self.data or {}).get(variable_id, {}).get("status") != 400
+
     def get_value(
         self,
         variable_id: str,

@@ -111,7 +111,23 @@ class VarID:
     SMARTGRID: Final = "1246d"
     WP_STATUS_1: Final = "1586i"
     WP_STATUS_2: Final = "1500d"
-    COMPRESSOR_SPEED: Final = "1472i"
+
+    # Operating data. IDs as in the Dimplex wiki (MQTT data points, NWPM) and
+    # https://github.com/p-atr/pydimplex-nwpm
+    TEMP_OUTDOOR: Final = "1301a"
+    FLOW_RATE: Final = "1472i"
+    COMPRESSOR_FREQUENCY: Final = "1550i"
+    THERMAL_POWER: Final = "2666i"      # x10 W
+    ELECTRICAL_POWER: Final = "2668i"   # x10 W
+    SYSTEM_PRESSURE: Final = "556a"
+    SECOND_HEAT_GENERATOR_RUNTIME: Final = "1382i"
+
+    # Settings of heating circuit 1 and the second heat generator (read only here)
+    HEATING_CURVE_ENDPOINT: Final = "766i"
+    HEATING_CURVE_SHIFT: Final = "767i"  # 0-38, 19 = no shift
+    HEATING_HYSTERESIS: Final = "701a"
+    SECOND_HEAT_GENERATOR_LIMIT: Final = "750i"
+
     # Variables addressed by name (the cloud accepts names in "variableIds")
     WP_BLOCK_REASON: Final = "Sperr_Wp_Wert"
     WP_FAULT: Final = "Stoerung_Wert"
@@ -154,7 +170,6 @@ ALL_VARIABLE_IDS: Final = [
     VarID.SMARTGRID,
     VarID.WP_STATUS_1,
     VarID.WP_STATUS_2,
-    VarID.COMPRESSOR_SPEED,
     VarID.ROOM_TEMP_HK1,
     VarID.OPERATING_MODE,
     VarID.WP_BLOCK_REASON,
@@ -178,6 +193,17 @@ ALL_VARIABLE_IDS: Final = [
     VarID.WW_SETPOINT,
     VarID.WW_BLOCK_EXT,
     VarID.WW_REQUEST_STATUS,
+    VarID.TEMP_OUTDOOR,
+    VarID.FLOW_RATE,
+    VarID.COMPRESSOR_FREQUENCY,
+    VarID.THERMAL_POWER,
+    VarID.ELECTRICAL_POWER,
+    VarID.SYSTEM_PRESSURE,
+    VarID.SECOND_HEAT_GENERATOR_RUNTIME,
+    VarID.HEATING_CURVE_ENDPOINT,
+    VarID.HEATING_CURVE_SHIFT,
+    VarID.HEATING_HYSTERESIS,
+    VarID.SECOND_HEAT_GENERATOR_LIMIT,
 ]
 
 # Status mappings
