@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from functools import partial
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchDeviceClass
@@ -24,9 +25,10 @@ async def async_setup_entry(
     """Set up Dimplex switch entities."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    async_add_entities([
-        DimplexBypassSwitch(coordinator),
-    ])
+    coordinator.async_add_supported(
+        async_add_entities,
+        [(VarID.VENT_BYPASS_STATUS, partial(DimplexBypassSwitch, coordinator))],
+    )
 
 
 class DimplexBypassSwitch(CoordinatorEntity[DimplexCoordinator], SwitchEntity):

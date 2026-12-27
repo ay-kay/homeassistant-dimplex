@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from typing import Any, Callable
 
 from homeassistant.components.sensor import (
@@ -49,8 +50,6 @@ class DimplexSensorEntityDescription(SensorEntityDescription):
     scale: float = 1.0
     # Added after scaling, for settings stored as a shifted raw value.
     offset: float = 0.0
-    # Skip the entity when the controller does not know the variable.
-    optional: bool = False
     value_map: dict[str, str] | None = None
     # When set, the value is combined from a low word (variable_id) and this
     # high word: value = high * 10000 + low (see coordinator.get_combined_value).
@@ -389,7 +388,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     # Operating data
     DimplexSensorEntityDescription(
         key="temperature_outdoor",
-        optional=True,
         variable_id=VarID.TEMP_OUTDOOR,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -397,7 +395,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="electrical_power",
-        optional=True,
         variable_id=VarID.ELECTRICAL_POWER,
         scale=10,
         device_class=SensorDeviceClass.POWER,
@@ -406,7 +403,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="electrical_energy_year",
-        optional=True,
         variable_id=VarID.ELECTRICAL_ENERGY_YEAR,
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -414,7 +410,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="performance_factor_month",
-        optional=True,
         variable_id=VarID.PERFORMANCE_FACTOR_MONTH,
         scale=0.01,
         suggested_display_precision=2,
@@ -422,7 +417,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="performance_factor_year",
-        optional=True,
         variable_id=VarID.PERFORMANCE_FACTOR_YEAR,
         scale=0.01,
         suggested_display_precision=2,
@@ -430,7 +424,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="thermal_power",
-        optional=True,
         variable_id=VarID.THERMAL_POWER,
         scale=10,
         device_class=SensorDeviceClass.POWER,
@@ -439,7 +432,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="compressor_frequency",
-        optional=True,
         variable_id=VarID.COMPRESSOR_FREQUENCY,
         device_class=SensorDeviceClass.FREQUENCY,
         native_unit_of_measurement=UnitOfFrequency.HERTZ,
@@ -447,7 +439,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="flow_rate",
-        optional=True,
         variable_id=VarID.FLOW_RATE,
         device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
         native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_HOUR,
@@ -455,7 +446,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="system_pressure",
-        optional=True,
         variable_id=VarID.SYSTEM_PRESSURE,
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.BAR,
@@ -463,7 +453,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="second_heat_generator_runtime",
-        optional=True,
         variable_id=VarID.SECOND_HEAT_GENERATOR_RUNTIME,
         icon="mdi:timer",
         native_unit_of_measurement=UnitOfTime.HOURS,
@@ -472,7 +461,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     # Settings, shown read only
     DimplexSensorEntityDescription(
         key="heating_curve_endpoint",
-        optional=True,
         variable_id=VarID.HEATING_CURVE_ENDPOINT,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -481,7 +469,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="heating_curve_shift",
-        optional=True,
         variable_id=VarID.HEATING_CURVE_SHIFT,
         offset=-19,
         icon="mdi:chart-bell-curve",
@@ -491,7 +478,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="heating_hysteresis",
-        optional=True,
         variable_id=VarID.HEATING_HYSTERESIS,
         icon="mdi:thermometer-lines",
         native_unit_of_measurement=UnitOfTemperature.KELVIN,
@@ -500,7 +486,6 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     ),
     DimplexSensorEntityDescription(
         key="second_heat_generator_limit",
-        optional=True,
         variable_id=VarID.SECOND_HEAT_GENERATOR_LIMIT,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -518,11 +503,12 @@ async def async_setup_entry(
     """Set up Dimplex sensor entities."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    async_add_entities(
-        DimplexSensor(coordinator, description)
-        for description in SENSOR_DESCRIPTIONS
-        if not description.optional
-        or coordinator.is_supported(description.variable_id)
+    coordinator.async_add_supported(
+        async_add_entities,
+        [
+            (description.variable_id, partial(DimplexSensor, coordinator, description))
+            for description in SENSOR_DESCRIPTIONS
+        ],
     )
 
 
@@ -567,10 +553,7 @@ class DimplexSensor(CoordinatorEntity[DimplexCoordinator], SensorEntity):
                 scale=desc.scale,
             )
 
-        value = self.coordinator.get_value(
-            desc.variable_id,
-            scale=desc.scale,
-        )
+        value = self.coordinator.get_value(desc.variable_id, scale=desc.scale)
         if value is not None and desc.offset:
             return float(value) + desc.offset
         return value

@@ -17,6 +17,8 @@ Diese Integration wurde getestet mit:
 - **Dimplex System M** (Split 9) + **System M Air**
 - Weitere Dimplex Wärmepumpen mit Home Cloud Anbindung könnten ebenfalls funktionieren
 
+Eine Gerätekonfiguration ist nicht nötig: Die Cloud meldet für jede Variable, ob die Wärmepumpe sie unterstützt. Entities für nicht vorhandene Funktionen (z. B. Lüftung, Kühlung, Raumregelung) werden nicht angelegt. Liefert eine Variable später doch einen Wert, kommt die Entity automatisch dazu. Entities, die eine frühere Version angelegt hat, zeigt Home Assistant als nicht mehr bereitgestellt an; sie können gelöscht werden.
+
 ## 🚀 Installation
 
 ### HACS (empfohlen)

@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -90,6 +93,34 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._missed_polls[variable_id] = missed
                 data[variable_id] = last
         return data
+
+    @callback
+    def async_add_supported(
+        self,
+        async_add_entities: AddEntitiesCallback,
+        candidates: list[tuple[str, Callable[[], Entity]]],
+    ) -> None:
+        """Add the entities whose variable this heat pump supports.
+
+        Heat pumps differ in what they have (ventilation, cooling, room
+        control, ...), and the cloud tells which variables a device supports.
+        The others are added later if they ever deliver a value.
+        """
+        pending = [c for c in candidates if not self.is_supported(c[0])]
+        async_add_entities(
+            create() for variable_id, create in candidates
+            if self.is_supported(variable_id)
+        )
+
+        @callback
+        def _add_late() -> None:
+            ready = [c for c in pending if self.get_value(c[0]) is not None]
+            for candidate in ready:
+                pending.remove(candidate)
+            if ready:
+                async_add_entities(create() for _, create in ready)
+
+        self.config_entry.async_on_unload(self.async_add_listener(_add_late))
 
     def is_supported(self, variable_id: str) -> bool:
         """Return False if the controller does not know the variable.

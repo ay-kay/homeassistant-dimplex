@@ -1,6 +1,7 @@
 """Climate platform for Dimplex integration."""
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -37,7 +38,10 @@ async def async_setup_entry(
 ) -> None:
     """Set up Dimplex climate entities."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([DimplexClimate(coordinator)])
+    coordinator.async_add_supported(
+        async_add_entities,
+        [(VarID.ROOM_SETPOINT_HK1, partial(DimplexClimate, coordinator))],
+    )
 
 
 class DimplexClimate(CoordinatorEntity[DimplexCoordinator], ClimateEntity):
