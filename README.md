@@ -88,11 +88,13 @@ Eine Gerätekonfiguration ist nicht nötig: Die Cloud meldet für jede Variable,
 | `sensor.dimplex_heat_pump_compressor_clocks_hotwater` | Verdichter Takte Warmwasser |
 | `sensor.dimplex_heat_pump_compressor_status` | Verdichter Status |
 | `sensor.dimplex_heat_pump_block_reason` | Sperrgrund der Wärmepumpe (z. B. EVU Sperre, Hochdruck) |
-| `sensor.dimplex_heat_pump_fault` | Störung (No fault bzw. Fehlercode, Diagnose) |
+| `sensor.dimplex_heat_pump_fault` | Störung (z. B. Hochdruck, Durchfluss; unbekannte Codes als Zahl, Diagnose) |
+| `sensor.dimplex_heat_pump_sensor_fault` | Welcher Fühler gestört ist, wenn die Störung "Sensor" lautet (Diagnose) |
+| `sensor.dimplex_heat_pump_defrost_cycles` | Anzahl der Abtauvorgänge |
 
 ### Sensoren - Betriebsdaten und Einstellungen
 
-Nur lesend. Ein Sensor wird nur angelegt, wenn der Wärmepumpenmanager die Variable kennt.
+Nur lesend.
 
 | Entity | Beschreibung |
 |--------|--------------|

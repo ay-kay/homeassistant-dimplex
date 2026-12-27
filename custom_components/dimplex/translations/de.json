@@ -256,6 +256,12 @@
       },
       "second_heat_generator_limit": {
         "name": "2. Wärmeerzeuger Grenztemperatur"
+      },
+      "sensor_fault": {
+        "name": "Sensorfehler"
+      },
+      "defrost_count": {
+        "name": "Abtauvorgänge"
       }
     },
     "switch": {

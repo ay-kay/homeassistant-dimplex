@@ -156,6 +156,12 @@
       },
       "second_heat_generator_limit": {
         "name": "Second Heat Generator Limit Temperature"
+      },
+      "sensor_fault": {
+        "name": "Sensor Fault"
+      },
+      "defrost_count": {
+        "name": "Defrost Cycles"
       }
     },
     "water_heater": {

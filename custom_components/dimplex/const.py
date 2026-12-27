@@ -129,6 +129,9 @@ class VarID:
     # Heat divided by electricity, x0.01
     PERFORMANCE_FACTOR_MONTH: Final = "3690i"
     PERFORMANCE_FACTOR_YEAR: Final = "3691i"
+    # Unit of ELECTRICAL_ENERGY_YEAR: 2 = steps of 0.1 MWh, otherwise kWh
+    ELECTRICAL_ENERGY_YEAR_UNIT: Final = "3770i"
+    DEFROST_COUNT: Final = "1978i"
     SYSTEM_PRESSURE: Final = "556a"
     SECOND_HEAT_GENERATOR_RUNTIME: Final = "1382i"
 
@@ -141,6 +144,7 @@ class VarID:
     # Variables addressed by name (the cloud accepts names in "variableIds")
     WP_BLOCK_REASON: Final = "Sperr_Wp_Wert"
     WP_FAULT: Final = "Stoerung_Wert"
+    SENSOR_FAULT: Final = "532i"  # which sensor, when WP_FAULT is 15
 
 
 # All variable IDs for bulk reading
@@ -184,6 +188,7 @@ ALL_VARIABLE_IDS: Final = [
     VarID.OPERATING_MODE,
     VarID.WP_BLOCK_REASON,
     VarID.WP_FAULT,
+    VarID.SENSOR_FAULT,
     VarID.HEAT_TOTAL_LOW,
     VarID.HEAT_TOTAL_HIGH,
     VarID.HEAT_HEATING_LOW,
@@ -211,6 +216,8 @@ ALL_VARIABLE_IDS: Final = [
     VarID.ELECTRICAL_ENERGY_YEAR,
     VarID.PERFORMANCE_FACTOR_MONTH,
     VarID.PERFORMANCE_FACTOR_YEAR,
+    VarID.ELECTRICAL_ENERGY_YEAR_UNIT,
+    VarID.DEFROST_COUNT,
     VarID.SYSTEM_PRESSURE,
     VarID.SECOND_HEAT_GENERATOR_RUNTIME,
     VarID.HEATING_CURVE_ENDPOINT,
@@ -283,6 +290,7 @@ WP_BLOCK_REASON_MAP: Final = {
     "2": "Volume flow",
     "3": "Heat pump",
     "5": "Function control",
+    "6": "Operating limit high temperature",
     "7": "System control",
     "8": "Delay",
     "9": "Pump flow",
@@ -322,8 +330,79 @@ WP_BLOCK_REASON_MAP: Final = {
     "57": "Propane sensor communication",
 }
 
-# Fault code (Stoerung_Wert). Only "no fault" is known; unknown codes fall back
-# to the raw number (see coordinator.get_mapped_value).
+# Fault code (Stoerung_Wert, 531i). Source: fault table in the Dimplex wiki (MQTT);
+# 5, 7, 8, 11, 17 and 32 are only in the variable list of the Dimplex Home app.
+# Unknown codes fall back to the raw number (see coordinator.get_mapped_value).
 WP_FAULT_MAP: Final = {
     "0": "No fault",
+    "1": "Fault N17.1",
+    "2": "Fault N17.2",
+    "3": "Fault N17.3",
+    "4": "Fault N17.4",
+    "5": "Fault N17",
+    "6": "Electronic expansion valve",
+    "7": "RTH Econ",
+    "8": "Outdoor unit",
+    "10": "WPIO",
+    "11": "Electronic expansion valve 2",
+    "12": "Inverter",
+    "13": "WQIF",
+    "15": "Sensor",
+    "16": "Low pressure brine",
+    "17": "Startup circuit",
+    "19": "Primary circuit",
+    "20": "Defrost",
+    "21": "Low pressure brine",
+    "22": "Hot water",
+    "23": "Compressor load",
+    "24": "Coding",
+    "25": "Low pressure",
+    "26": "Frost protection",
+    "28": "High pressure",
+    "29": "Temperature difference",
+    "30": "Hot gas thermostat",
+    "31": "Flow rate",
+    "32": "Warm up",
+}
+
+# Sensor fault (532i). Source: sensor fault table in the Dimplex wiki (MQTT).
+SENSOR_FAULT_MAP: Final = {
+    "0": "No fault",
+    "1": "Outdoor (R1)",
+    "2": "Return (R2)",
+    "3": "Hot water (R3)",
+    "4": "Coding (R7)",
+    "5": "Flow (R9)",
+    "6": "Heating circuit 2 (R5)",
+    "7": "Heating circuit 3 (R13)",
+    "8": "Renewable (R13)",
+    "9": "Room 1",
+    "10": "Room 2",
+    "11": "Heat source outlet (R6)",
+    "12": "Heat source inlet (R24)",
+    "14": "Collector (R23)",
+    "15": "Low pressure (R25)",
+    "16": "High pressure (R26)",
+    "17": "Room humidity 1",
+    "18": "Room humidity 2",
+    "19": "Frost protection cooling",
+    "20": "Hot gas",
+    "21": "Return (R2.1)",
+    "22": "Swimming pool (R20)",
+    "23": "Flow passive cooling (R11)",
+    "24": "Return passive cooling (R4)",
+    "26": "Solar storage tank (R22)",
+    "28": "Heating demand (R2.2)",
+    "29": "RTM Econ",
+    "30": "Cooling demand (R39)",
+    "37": "Oil temperature compressor 1",
+    "39": "Oil temperature compressor 2",
+    "41": "Hot gas compressor 1",
+    "43": "Hot gas compressor 2",
+    "45": "Evaporator air inlet",
+    "48": "Flow rate secondary circuit",
+    "49": "Pressure secondary circuit",
+    "50": "Flow rate primary circuit",
+    "51": "Pressure primary circuit",
+    "52": "Suction gas",
 }

@@ -35,6 +35,7 @@ from .const import (
     WP_STATUS_1_MAP,
     WP_BLOCK_REASON_MAP,
     WP_FAULT_MAP,
+    SENSOR_FAULT_MAP,
     WP_STATUS_2_MAP,
     VENTILATION_MODE_MAP,
     WW_REQUEST_STATUS_MAP,
@@ -54,6 +55,8 @@ class DimplexSensorEntityDescription(SensorEntityDescription):
     # When set, the value is combined from a low word (variable_id) and this
     # high word: value = high * 10000 + low (see coordinator.get_combined_value).
     high_variable_id: str | None = None
+    # When set and this variable is 2, the raw value counts in 0.1 MWh, not kWh.
+    unit_variable_id: str | None = None
 
 
 SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
@@ -291,6 +294,13 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         value_map=WP_FAULT_MAP,
     ),
     DimplexSensorEntityDescription(
+        key="sensor_fault",
+        variable_id=VarID.SENSOR_FAULT,
+        icon="mdi:thermometer-alert",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_map=SENSOR_FAULT_MAP,
+    ),
+    DimplexSensorEntityDescription(
         key="compressor_status",
         variable_id=VarID.WP_STATUS_2,
         icon="mdi:pump",
@@ -404,6 +414,7 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
     DimplexSensorEntityDescription(
         key="electrical_energy_year",
         variable_id=VarID.ELECTRICAL_ENERGY_YEAR,
+        unit_variable_id=VarID.ELECTRICAL_ENERGY_YEAR_UNIT,
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -450,6 +461,12 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.BAR,
         state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="defrost_count",
+        variable_id=VarID.DEFROST_COUNT,
+        icon="mdi:snowflake-melt",
+        state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     DimplexSensorEntityDescription(
         key="second_heat_generator_runtime",
@@ -553,7 +570,13 @@ class DimplexSensor(CoordinatorEntity[DimplexCoordinator], SensorEntity):
                 scale=desc.scale,
             )
 
-        value = self.coordinator.get_value(desc.variable_id, scale=desc.scale)
+        scale = desc.scale
+        if (
+            desc.unit_variable_id
+            and str(self.coordinator.get_value(desc.unit_variable_id)) == "2"
+        ):
+            scale *= 100
+        value = self.coordinator.get_value(desc.variable_id, scale=scale)
         if value is not None and desc.offset:
             return float(value) + desc.offset
         return value
