@@ -136,6 +136,10 @@ Falls die automatische Geräteerkennung fehlschlägt:
 
 Bei abgelaufenem Token erscheint eine Benachrichtigung. Klicke darauf und melde dich neu an.
 
+### Einzelne Werte fehlen kurz
+
+Die Cloud lässt in einzelnen Antworten Werte aus. Die Integration behält dann bis zu drei Abfragen lang (etwa drei Minuten) den letzten Wert, danach wird die Entity `unknown`.
+
 ### Debug-Logging aktivieren
 
 Füge folgendes zu `configuration.yaml` hinzu:

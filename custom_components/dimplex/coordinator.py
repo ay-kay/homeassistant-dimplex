@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import DimplexApiClient, DimplexApiError, DimplexAuthError
-from .const import DOMAIN, DEFAULT_SCAN_INTERVAL
+from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, MAX_MISSED_POLLS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +32,8 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Initialize the coordinator."""
         self.client = client
         self.config_entry = entry
+        # Polls in a row without a value, per variable
+        self._missed_polls: dict[str, int] = {}
 
         super().__init__(
             hass,
@@ -61,7 +63,7 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.config_entry, data=new_data
                 )
 
-            return data
+            return self._keep_last_values(data)
 
         except DimplexAuthError as err:
             _LOGGER.error("Authentication error: %s", err)
@@ -70,13 +72,32 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.error("API error: %s", err)
             raise UpdateFailed(f"API error: {err}") from err
 
+    def _keep_last_values(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Fill the gaps of a partial cloud answer with the last known values.
+
+        Without this, one incomplete answer turns the entities unknown until
+        the next poll. A variable without a value for longer than
+        MAX_MISSED_POLLS does turn unknown.
+        """
+        for variable_id, last in (self.data or {}).items():
+            if (data.get(variable_id) or {}).get("value") is not None:
+                self._missed_polls.pop(variable_id, None)
+                continue
+            if (last or {}).get("value") is None:
+                continue
+            missed = self._missed_polls.get(variable_id, 0) + 1
+            if missed <= MAX_MISSED_POLLS:
+                self._missed_polls[variable_id] = missed
+                data[variable_id] = last
+        return data
+
     def is_supported(self, variable_id: str) -> bool:
         """Return False if the controller does not know the variable.
 
         The cloud answers such variables with a per-variable status of 400
         (unknown) or 406 (not supported by the device).
         """
-        return (self.data or {}).get(variable_id, {}).get("status") not in (400, 406)
+        return ((self.data or {}).get(variable_id) or {}).get("status") not in (400, 406)
 
     def get_value(
         self,
@@ -89,7 +110,7 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return default
 
         try:
-            raw_value = self.data.get(variable_id, {}).get("value")
+            raw_value = (self.data.get(variable_id) or {}).get("value")
             if raw_value is None:
                 return default
             
@@ -115,14 +136,20 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         Some energy/heat meters store the value across two registers: a low
         word counting 0-9999 and a separate high word counting the x10000
-        steps. The real value is ``high * 10000 + low``. A missing high word is
-        treated as 0, so it stays correct for counters still below 10000.
+        steps. The real value is ``high * 10000 + low``. The high word counts as
+        0 only if the device does not support it. If it is just missing from
+        this answer there is no value: a drop by x10000 would look like a meter
+        reset in the statistics.
         """
         low = self.get_value(low_variable_id)
         if low is None:
             return default
 
-        high = self.get_value(high_variable_id) or 0
+        high = self.get_value(high_variable_id)
+        if high is None:
+            if self.is_supported(high_variable_id):
+                return default
+            high = 0
         try:
             combined = int(high) * 10000 + int(low)
         except (TypeError, ValueError) as err:

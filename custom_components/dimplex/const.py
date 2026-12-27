@@ -17,6 +17,10 @@ API_USER_AGENT: Final = "QtOAuth/1.0 (+https://www.qt.io)"
 # Polling interval in seconds
 DEFAULT_SCAN_INTERVAL: Final = 60
 
+# The cloud sometimes leaves out values in a single answer. Keep the last value
+# for this many polls before the entity turns unknown.
+MAX_MISSED_POLLS: Final = 3
+
 # Bypass toggle behavior: writing 1 to 2212i edge-triggers a toggle of the
 # bypass state (2214i). The flag must be reset to 0 afterwards so the next
 # write of 1 is detected as a fresh trigger. Since the request travels via
