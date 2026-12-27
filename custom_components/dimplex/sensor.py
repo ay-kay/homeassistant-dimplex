@@ -405,6 +405,14 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
     ),
     DimplexSensorEntityDescription(
+        key="electrical_energy_year",
+        optional=True,
+        variable_id=VarID.ELECTRICAL_ENERGY_YEAR,
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    DimplexSensorEntityDescription(
         key="thermal_power",
         optional=True,
         variable_id=VarID.THERMAL_POWER,

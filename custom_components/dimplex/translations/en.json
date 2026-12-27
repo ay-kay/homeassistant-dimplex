@@ -221,6 +221,9 @@
       "electrical_power": {
         "name": "Electrical Power"
       },
+      "electrical_energy_year": {
+        "name": "Electrical Energy This Year"
+      },
       "thermal_power": {
         "name": "Thermal Power"
       },

@@ -221,6 +221,9 @@
       "electrical_power": {
         "name": "Elektrische Leistung"
       },
+      "electrical_energy_year": {
+        "name": "Elektrische Energie dieses Jahr"
+      },
       "thermal_power": {
         "name": "Heizleistung"
       },

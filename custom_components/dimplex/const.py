@@ -119,6 +119,9 @@ class VarID:
     COMPRESSOR_FREQUENCY: Final = "1550i"
     THERMAL_POWER: Final = "2666i"      # x10 W
     ELECTRICAL_POWER: Final = "2668i"   # x10 W
+    # kWh in the current year, as in the charts on the display. Not in the wiki.
+    # 3633i is the previous year, 3634i the one before.
+    ELECTRICAL_ENERGY_YEAR: Final = "3632i"
     SYSTEM_PRESSURE: Final = "556a"
     SECOND_HEAT_GENERATOR_RUNTIME: Final = "1382i"
 
@@ -198,6 +201,7 @@ ALL_VARIABLE_IDS: Final = [
     VarID.COMPRESSOR_FREQUENCY,
     VarID.THERMAL_POWER,
     VarID.ELECTRICAL_POWER,
+    VarID.ELECTRICAL_ENERGY_YEAR,
     VarID.SYSTEM_PRESSURE,
     VarID.SECOND_HEAT_GENERATOR_RUNTIME,
     VarID.HEATING_CURVE_ENDPOINT,
