@@ -413,6 +413,22 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     DimplexSensorEntityDescription(
+        key="performance_factor_month",
+        optional=True,
+        variable_id=VarID.PERFORMANCE_FACTOR_MONTH,
+        scale=0.01,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="performance_factor_year",
+        optional=True,
+        variable_id=VarID.PERFORMANCE_FACTOR_YEAR,
+        scale=0.01,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
         key="thermal_power",
         optional=True,
         variable_id=VarID.THERMAL_POWER,

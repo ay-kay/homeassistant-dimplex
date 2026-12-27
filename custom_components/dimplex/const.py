@@ -122,6 +122,9 @@ class VarID:
     # kWh in the current year, as in the charts on the display. Not in the wiki.
     # 3633i is the previous year, 3634i the one before.
     ELECTRICAL_ENERGY_YEAR: Final = "3632i"
+    # Heat divided by electricity, x0.01
+    PERFORMANCE_FACTOR_MONTH: Final = "3690i"
+    PERFORMANCE_FACTOR_YEAR: Final = "3691i"
     SYSTEM_PRESSURE: Final = "556a"
     SECOND_HEAT_GENERATOR_RUNTIME: Final = "1382i"
 
@@ -202,6 +205,8 @@ ALL_VARIABLE_IDS: Final = [
     VarID.THERMAL_POWER,
     VarID.ELECTRICAL_POWER,
     VarID.ELECTRICAL_ENERGY_YEAR,
+    VarID.PERFORMANCE_FACTOR_MONTH,
+    VarID.PERFORMANCE_FACTOR_YEAR,
     VarID.SYSTEM_PRESSURE,
     VarID.SECOND_HEAT_GENERATOR_RUNTIME,
     VarID.HEATING_CURVE_ENDPOINT,

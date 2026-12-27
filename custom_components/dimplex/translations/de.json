@@ -224,6 +224,12 @@
       "electrical_energy_year": {
         "name": "Elektrische Energie dieses Jahr"
       },
+      "performance_factor_month": {
+        "name": "Arbeitszahl dieser Monat"
+      },
+      "performance_factor_year": {
+        "name": "Arbeitszahl dieses Jahr"
+      },
       "thermal_power": {
         "name": "Heizleistung"
       },

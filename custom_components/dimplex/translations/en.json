@@ -224,6 +224,12 @@
       "electrical_energy_year": {
         "name": "Electrical Energy This Year"
       },
+      "performance_factor_month": {
+        "name": "Performance Factor This Month"
+      },
+      "performance_factor_year": {
+        "name": "Performance Factor This Year"
+      },
       "thermal_power": {
         "name": "Thermal Power"
       },

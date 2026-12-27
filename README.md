@@ -97,6 +97,8 @@ Nur lesend. Ein Sensor wird nur angelegt, wenn der Wärmepumpenmanager die Varia
 | `sensor.dimplex_heat_pump_outdoor_temperature` | Außentemperatur |
 | `sensor.dimplex_heat_pump_electrical_power` | Elektrische Leistung (W) |
 | `sensor.dimplex_heat_pump_electrical_energy_this_year` | Elektrische Energie im laufenden Jahr (kWh, wie in den Diagrammen am Display) |
+| `sensor.dimplex_heat_pump_performance_factor_this_month` | Arbeitszahl im laufenden Monat (Wärme / Strom) |
+| `sensor.dimplex_heat_pump_performance_factor_this_year` | Arbeitszahl im laufenden Jahr (Wärme / Strom) |
 | `sensor.dimplex_heat_pump_thermal_power` | Heizleistung (W) |
 | `sensor.dimplex_heat_pump_compressor_frequency` | Verdichter Frequenz |
 | `sensor.dimplex_heat_pump_flow_rate` | Durchfluss |
