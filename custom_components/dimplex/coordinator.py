@@ -73,9 +73,10 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def is_supported(self, variable_id: str) -> bool:
         """Return False if the controller does not know the variable.
 
-        The cloud answers such variables with a per-variable status of 400.
+        The cloud answers such variables with a per-variable status of 400
+        (unknown) or 406 (not supported by the device).
         """
-        return (self.data or {}).get(variable_id, {}).get("status") != 400
+        return (self.data or {}).get(variable_id, {}).get("status") not in (400, 406)
 
     def get_value(
         self,
@@ -93,7 +94,7 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return default
             
             if scale != 1.0:
-                return float(raw_value) * scale
+                return round(float(raw_value) * scale, 4)
             return raw_value
         except (KeyError, TypeError, ValueError) as err:
             _LOGGER.debug(
