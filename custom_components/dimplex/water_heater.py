@@ -44,7 +44,7 @@ class DimplexWaterHeater(CoordinatorEntity[DimplexCoordinator], WaterHeaterEntit
 
     _attr_has_entity_name = True
     _attr_translation_key = "hot_water"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         WaterHeaterEntityFeature.TARGET_TEMPERATURE
         | WaterHeaterEntityFeature.OPERATION_MODE
@@ -73,12 +73,12 @@ class DimplexWaterHeater(CoordinatorEntity[DimplexCoordinator], WaterHeaterEntit
             return None
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current hot water temperature."""
         return self._to_float(self.coordinator.get_value(VarID.TEMP_WARMWATER))
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the hot water setpoint."""
         return self._to_float(self.coordinator.get_value(VarID.WW_SETPOINT))
 

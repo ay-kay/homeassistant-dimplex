@@ -14,11 +14,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfDensity,
     UnitOfEnergy,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolumeFlowRate,
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
     REVOLUTIONS_PER_MINUTE,
 )
 from homeassistant.core import HomeAssistant
@@ -186,14 +186,14 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         key="vent_voc_exhaust",
         variable_id=VarID.VENT_VOC_EXHAUST,
         device_class=SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
-        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
         state_class=SensorStateClass.MEASUREMENT,
     ),
     DimplexSensorEntityDescription(
         key="vent_voc_outside",
         variable_id=VarID.VENT_VOC_OUTSIDE,
         device_class=SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
-        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
         state_class=SensorStateClass.MEASUREMENT,
     ),
     # Ventilation flow sensors
