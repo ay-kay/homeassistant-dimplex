@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
@@ -64,8 +65,9 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return data
 
         except DimplexAuthError as err:
-            _LOGGER.error("Authentication error: %s", err)
-            raise UpdateFailed(f"Authentication error: {err}") from err
+            # Stops polling and starts the reauth flow instead of retrying
+            # forever with a refresh token that can no longer work.
+            raise ConfigEntryAuthFailed(f"Authentication error: {err}") from err
         except DimplexApiError as err:
             _LOGGER.error("API error: %s", err)
             raise UpdateFailed(f"API error: {err}") from err
