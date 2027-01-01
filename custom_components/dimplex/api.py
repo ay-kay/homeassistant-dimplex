@@ -177,7 +177,15 @@ class DimplexApiClient:
                             response.status,
                             error_text,
                         )
-                        raise DimplexAuthError(
+                        # Only a rejected grant (expired/revoked refresh
+                        # token) means the user has to sign in again.
+                        # Everything else (429, 5xx, ...) is transient and
+                        # must not trigger a reauth flow.
+                        if response.status in (400, 401):
+                            raise DimplexAuthError(
+                                f"Token refresh rejected: {response.status}"
+                            )
+                        raise DimplexApiError(
                             f"Token refresh failed: {response.status}"
                         )
 
@@ -195,8 +203,10 @@ class DimplexApiClient:
                     )
 
             except aiohttp.ClientError as err:
-                _LOGGER.error("Network error during token refresh: %s", err)
-                raise DimplexAuthError(f"Network error: {err}") from err
+                _LOGGER.warning("Network error during token refresh: %s", err)
+                raise DimplexApiError(
+                    f"Network error during token refresh: {err}"
+                ) from err
 
     async def _ensure_valid_token(self) -> None:
         """Ensure we have a valid access token."""
@@ -244,7 +254,12 @@ class DimplexApiClient:
                             return await self._api_request(
                                 method, endpoint, data, retry_on_auth_error=False
                             )
-                        raise DimplexAuthError("Authentication failed after token refresh")
+                        # The identity provider just issued a fresh token, so
+                        # signing in again would not help. Treat it as an API
+                        # problem and keep retrying instead of forcing reauth.
+                        raise DimplexApiError(
+                            "API rejected a freshly refreshed access token (401)"
+                        )
 
                     if response.status >= 400:
                         error_text = await response.text()
@@ -368,12 +383,16 @@ class DimplexApiClient:
         return await self.write_variable(VarID.VENTILATION_MODE, mode)
 
     async def test_connection(self) -> bool:
-        """Test the connection to the API."""
+        """Test the connection to the API.
+
+        Raises DimplexAuthError if the credentials are no longer valid, so
+        callers can ask the user to sign in again instead of retrying.
+        """
         try:
             # Try to read a single variable
             await self.read_variables(["1586i"])
             return True
-        except (DimplexAuthError, DimplexApiError) as err:
+        except DimplexApiError as err:
             _LOGGER.error("Connection test failed: %s", err)
             return False
 

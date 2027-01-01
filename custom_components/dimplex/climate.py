@@ -57,7 +57,7 @@ class DimplexClimate(CoordinatorEntity[DimplexCoordinator], ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_translation_key = "heat_pump"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = ClimateEntityFeature.TARGET_TEMPERATURE
     # Mode selection lives in the Betriebsart select; keep a single neutral mode
     # here so the card never shows a misleading "Off" (Sommer still does hot water).
@@ -79,12 +79,12 @@ class DimplexClimate(CoordinatorEntity[DimplexCoordinator], ClimateEntity):
         }
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current room temperature."""
         return self.coordinator.get_value(VarID.ROOM_TEMP_HK1, scale=0.1)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the room temperature setpoint (502a is a plain degC float)."""
         value = self.coordinator.get_value(VarID.ROOM_SETPOINT_HK1)
         try:
