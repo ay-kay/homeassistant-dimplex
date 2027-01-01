@@ -38,6 +38,8 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.config_entry = entry
         # Polls in a row without a value, per variable
         self._missed_polls: dict[str, int] = {}
+        # Last counter value whose two words came from the same answer
+        self._last_combined: dict[str, int] = {}
 
         super().__init__(
             hass,
@@ -170,9 +172,12 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         Some energy/heat meters store the value across two registers: a low
         word counting 0-9999 and a separate high word counting the x10000
         steps. The real value is ``high * 10000 + low``. The high word counts as
-        0 only if the device does not support it. If it is just missing from
-        this answer there is no value: a drop by x10000 would look like a meter
-        reset in the statistics.
+        0 only if the device does not support it.
+
+        Both words must come from the same answer. Around a rollover of the low
+        word, an old and a new word together are wrong by 10000, and the way
+        back looks like a meter reset in the statistics. So while one of them is
+        bridged (see _keep_last_values), the last complete value is kept.
         """
         low = self.get_value(low_variable_id)
         if low is None:
@@ -193,6 +198,13 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 err,
             )
             return default
+
+        if low_variable_id in self._missed_polls or high_variable_id in self._missed_polls:
+            combined = self._last_combined.get(low_variable_id)
+            if combined is None:
+                return default
+        else:
+            self._last_combined[low_variable_id] = combined
 
         if scale != 1.0:
             return combined * scale
