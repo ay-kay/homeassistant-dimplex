@@ -82,7 +82,7 @@ Environmental energy in the history is exactly heat minus electricity. The total
 
 ## Settings
 
-Write only what you know from the display. The integration itself reads the heating curve and the limit
+Do not write a register unless you know its setting from the display. The integration itself reads the heating curve and the limit
 temperature and does not write them.
 
 | Register | Meaning | Known from |
