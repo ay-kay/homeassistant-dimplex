@@ -46,7 +46,7 @@ Environmental energy in the history is exactly heat minus electricity. The total
 | `1301a` | Outdoor temperature | °C | wiki |
 | `1300a` / `1294a` | Flow / return temperature | °C | wiki |
 | `1305a` | Hot water temperature | °C | wiki |
-| `1620i` / `1621i` | Heating circuit 1, target / actual | 0.1 °C | wiki (target), app |
+| `1620i` / `1621i` | Heating circuit 1, target / actual | 0.1 °C | app; the wiki lists `1620a` as return target |
 | `556a` | Pressure of the heating system | bar | app |
 | `1472i` | Flow rate | l/h | app |
 | `2666i` / `2668i` | Heat output / electrical power | 10 W | app |
@@ -82,8 +82,8 @@ Environmental energy in the history is exactly heat minus electricity. The total
 
 ## Settings
 
-Do not write a register unless you know its setting from the display. The integration itself reads the heating curve and the limit
-temperature and does not write them.
+Do not write a register unless you know its setting from the display. The integration does not write the
+heating curve, the hysteresis or the limit temperature.
 
 | Register | Meaning | Known from |
 |---|---|---|
