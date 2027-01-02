@@ -96,6 +96,8 @@ Diese Integration wurde getestet mit:
 | `select.dimplex_heat_pump_ventilation_mode` | Lüftungsstufe (Off/Auto/Level 1-3) |
 
 
+Welche Register die Cloud kennt und was sie bedeuten, steht in [docs/registers.md](docs/registers.md) (Englisch).
+
 ## 🔧 Troubleshooting
 
 ### Login funktioniert nicht
