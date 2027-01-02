@@ -257,6 +257,9 @@
       "second_heat_generator_limit": {
         "name": "2. Wärmeerzeuger Grenztemperatur"
       },
+      "wp_fault_description": {
+        "name": "Störungstext"
+      },
       "sensor_fault": {
         "name": "Sensorfehler"
       },

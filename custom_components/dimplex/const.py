@@ -330,10 +330,17 @@ WP_BLOCK_REASON_MAP: Final = {
     "57": "Propane sensor communication",
 }
 
-# Fault code (Stoerung_Wert, 531i). Source: fault table in the Dimplex wiki (MQTT);
-# 5, 7, 8, 11, 17 and 32 are only in the variable list of the Dimplex Home app.
-# Unknown codes fall back to the raw number (see coordinator.get_mapped_value).
+# Fault code (Stoerung_Wert). Shows the raw number on purpose, so that automations
+# can compare it; WP_FAULT_DESCRIPTION_MAP has the texts.
 WP_FAULT_MAP: Final = {
+    "0": "No fault",
+}
+
+# Texts of the fault codes (Stoerung_Wert, 531i). Source: fault table in the Dimplex
+# wiki (MQTT); 5, 7, 8, 11, 17 and 32 are only in the variable list of the Dimplex
+# Home app. Unknown codes fall back to the raw number (see
+# coordinator.get_mapped_value).
+WP_FAULT_DESCRIPTION_MAP: Final = {
     "0": "No fault",
     "1": "Fault N17.1",
     "2": "Fault N17.2",

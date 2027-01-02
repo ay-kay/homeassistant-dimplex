@@ -257,6 +257,9 @@
       "second_heat_generator_limit": {
         "name": "Second Heat Generator Limit Temperature"
       },
+      "wp_fault_description": {
+        "name": "Fault Description"
+      },
       "sensor_fault": {
         "name": "Sensor Fault"
       },

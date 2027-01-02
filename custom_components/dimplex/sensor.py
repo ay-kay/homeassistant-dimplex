@@ -35,6 +35,7 @@ from .const import (
     WP_STATUS_1_MAP,
     WP_BLOCK_REASON_MAP,
     WP_FAULT_MAP,
+    WP_FAULT_DESCRIPTION_MAP,
     SENSOR_FAULT_MAP,
     WP_STATUS_2_MAP,
     VENTILATION_MODE_MAP,
@@ -292,6 +293,13 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         icon="mdi:alert-circle-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_map=WP_FAULT_MAP,
+    ),
+    DimplexSensorEntityDescription(
+        key="wp_fault_description",
+        variable_id=VarID.WP_FAULT,
+        icon="mdi:alert-circle-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_map=WP_FAULT_DESCRIPTION_MAP,
     ),
     DimplexSensorEntityDescription(
         key="sensor_fault",
