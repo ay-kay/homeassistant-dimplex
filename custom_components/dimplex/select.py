@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from functools import partial
 from typing import Any
 
 from homeassistant.components.select import SelectEntity
@@ -31,10 +32,13 @@ async def async_setup_entry(
     """Set up Dimplex select entities."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    async_add_entities([
-        DimplexVentilationModeSelect(coordinator),
-        DimplexOperatingModeSelect(coordinator),
-    ])
+    coordinator.async_add_supported(
+        async_add_entities,
+        [
+            (VarID.VENTILATION_MODE, partial(DimplexVentilationModeSelect, coordinator)),
+            (VarID.OPERATING_MODE, partial(DimplexOperatingModeSelect, coordinator)),
+        ],
+    )
 
 
 class DimplexOperatingModeSelect(CoordinatorEntity[DimplexCoordinator], SelectEntity):

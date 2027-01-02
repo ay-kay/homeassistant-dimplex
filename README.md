@@ -17,6 +17,8 @@ Diese Integration wurde getestet mit:
 - **Dimplex System M** (Split 9) + **System M Air**
 - Weitere Dimplex Wärmepumpen mit Home Cloud Anbindung könnten ebenfalls funktionieren
 
+Eine Gerätekonfiguration ist nicht nötig: Die Cloud meldet für jede Variable, ob die Wärmepumpe sie unterstützt. Entities für nicht vorhandene Funktionen (z. B. Lüftung, Kühlung, Raumregelung) werden nicht angelegt. Liefert eine Variable später doch einen Wert, kommt die Entity automatisch dazu. Entities, die eine frühere Version angelegt hat, zeigt Home Assistant als nicht mehr bereitgestellt an; sie können gelöscht werden.
+
 ## 🚀 Installation
 
 ### HACS (empfohlen)
@@ -87,6 +89,30 @@ Diese Integration wurde getestet mit:
 | `sensor.dimplex_heat_pump_compressor_status` | Verdichter Status |
 | `sensor.dimplex_heat_pump_block_reason` | Sperrgrund der Wärmepumpe (z. B. EVU Sperre, Hochdruck) |
 | `sensor.dimplex_heat_pump_fault` | Störung (No fault bzw. Fehlercode, Diagnose) |
+| `sensor.dimplex_heat_pump_fault_description` | Störung als Text (z. B. High pressure, Flow rate; unbekannte Codes als Zahl, Diagnose) |
+| `sensor.dimplex_heat_pump_sensor_fault` | Welcher Fühler gestört ist, wenn die Störung "Sensor" lautet (Diagnose) |
+| `sensor.dimplex_heat_pump_defrost_cycles` | Anzahl der Abtauvorgänge |
+
+### Sensoren - Betriebsdaten und Einstellungen
+
+Nur lesend.
+
+| Entity | Beschreibung |
+|--------|--------------|
+| `sensor.dimplex_heat_pump_outdoor_temperature` | Außentemperatur |
+| `sensor.dimplex_heat_pump_electrical_power` | Elektrische Leistung (W) |
+| `sensor.dimplex_heat_pump_electrical_energy_this_year` | Elektrische Energie im laufenden Jahr (kWh, wie in den Diagrammen am Display) |
+| `sensor.dimplex_heat_pump_performance_factor_this_month` | Arbeitszahl im laufenden Monat (Wärme / Strom) |
+| `sensor.dimplex_heat_pump_performance_factor_this_year` | Arbeitszahl im laufenden Jahr (Wärme / Strom) |
+| `sensor.dimplex_heat_pump_thermal_power` | Heizleistung (W) |
+| `sensor.dimplex_heat_pump_compressor_frequency` | Verdichter Frequenz |
+| `sensor.dimplex_heat_pump_flow_rate` | Durchfluss |
+| `sensor.dimplex_heat_pump_system_pressure` | Anlagendruck |
+| `sensor.dimplex_heat_pump_second_heat_generator_runtime` | 2. Wärmeerzeuger Laufzeit (Stunden, z. B. Heizstab) |
+| `sensor.dimplex_heat_pump_heating_curve_end_point` | Heizkurvenendpunkt |
+| `sensor.dimplex_heat_pump_heating_curve_shift` | Heizkurve Parallelverschiebung (K, 0 = keine Verschiebung) |
+| `sensor.dimplex_heat_pump_heating_hysteresis` | Heizkreis Hysterese |
+| `sensor.dimplex_heat_pump_second_heat_generator_limit_temperature` | 2. Wärmeerzeuger Grenztemperatur (darunter darf der 2. Wärmeerzeuger laufen) |
 
 ### Steuerung
 
@@ -114,6 +140,10 @@ Falls die automatische Geräteerkennung fehlschlägt:
 ### Token abgelaufen
 
 Bei abgelaufenem Token erscheint eine Benachrichtigung. Klicke darauf und melde dich neu an.
+
+### Einzelne Werte fehlen kurz
+
+Die Cloud lässt in einzelnen Antworten Werte aus. Die Integration behält dann bis zu drei Abfragen lang (etwa drei Minuten) den letzten Wert, danach wird die Entity `unknown` (Sensoren mit Text: `Unknown`).
 
 ### Debug-Logging aktivieren
 

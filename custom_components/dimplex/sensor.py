@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from typing import Any, Callable
 
 from homeassistant.components.sensor import (
@@ -16,6 +17,9 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfDensity,
     UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfPressure,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolumeFlowRate,
@@ -31,6 +35,8 @@ from .const import (
     WP_STATUS_1_MAP,
     WP_BLOCK_REASON_MAP,
     WP_FAULT_MAP,
+    WP_FAULT_DESCRIPTION_MAP,
+    SENSOR_FAULT_MAP,
     WP_STATUS_2_MAP,
     VENTILATION_MODE_MAP,
     WW_REQUEST_STATUS_MAP,
@@ -44,10 +50,14 @@ class DimplexSensorEntityDescription(SensorEntityDescription):
 
     variable_id: str
     scale: float = 1.0
+    # Added after scaling, for settings stored as a shifted raw value.
+    offset: float = 0.0
     value_map: dict[str, str] | None = None
     # When set, the value is combined from a low word (variable_id) and this
     # high word: value = high * 10000 + low (see coordinator.get_combined_value).
     high_variable_id: str | None = None
+    # When set and this variable is 2, the raw value counts in 0.1 MWh, not kWh.
+    unit_variable_id: str | None = None
 
 
 SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
@@ -285,6 +295,20 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         value_map=WP_FAULT_MAP,
     ),
     DimplexSensorEntityDescription(
+        key="wp_fault_description",
+        variable_id=VarID.WP_FAULT,
+        icon="mdi:alert-circle-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_map=WP_FAULT_DESCRIPTION_MAP,
+    ),
+    DimplexSensorEntityDescription(
+        key="sensor_fault",
+        variable_id=VarID.SENSOR_FAULT,
+        icon="mdi:thermometer-alert",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_map=SENSOR_FAULT_MAP,
+    ),
+    DimplexSensorEntityDescription(
         key="compressor_status",
         variable_id=VarID.WP_STATUS_2,
         icon="mdi:pump",
@@ -379,6 +403,120 @@ SENSOR_DESCRIPTIONS: tuple[DimplexSensorEntityDescription, ...] = (
         value_map=WW_REQUEST_STATUS_MAP,
         icon="mdi:water-boiler",
     ),
+    # Operating data
+    DimplexSensorEntityDescription(
+        key="temperature_outdoor",
+        variable_id=VarID.TEMP_OUTDOOR,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="electrical_power",
+        variable_id=VarID.ELECTRICAL_POWER,
+        scale=10,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="electrical_energy_year",
+        variable_id=VarID.ELECTRICAL_ENERGY_YEAR,
+        unit_variable_id=VarID.ELECTRICAL_ENERGY_YEAR_UNIT,
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    DimplexSensorEntityDescription(
+        key="performance_factor_month",
+        variable_id=VarID.PERFORMANCE_FACTOR_MONTH,
+        scale=0.01,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="performance_factor_year",
+        variable_id=VarID.PERFORMANCE_FACTOR_YEAR,
+        scale=0.01,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="thermal_power",
+        variable_id=VarID.THERMAL_POWER,
+        scale=10,
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="compressor_frequency",
+        variable_id=VarID.COMPRESSOR_FREQUENCY,
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.HERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="flow_rate",
+        variable_id=VarID.FLOW_RATE,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="system_pressure",
+        variable_id=VarID.SYSTEM_PRESSURE,
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.BAR,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="defrost_count",
+        variable_id=VarID.DEFROST_COUNT,
+        icon="mdi:snowflake-melt",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    DimplexSensorEntityDescription(
+        key="second_heat_generator_runtime",
+        variable_id=VarID.SECOND_HEAT_GENERATOR_RUNTIME,
+        icon="mdi:timer",
+        native_unit_of_measurement=UnitOfTime.HOURS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    # Settings, shown read only
+    DimplexSensorEntityDescription(
+        key="heating_curve_endpoint",
+        variable_id=VarID.HEATING_CURVE_ENDPOINT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="heating_curve_shift",
+        variable_id=VarID.HEATING_CURVE_SHIFT,
+        offset=-19,
+        icon="mdi:chart-bell-curve",
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="heating_hysteresis",
+        variable_id=VarID.HEATING_HYSTERESIS,
+        icon="mdi:thermometer-lines",
+        native_unit_of_measurement=UnitOfTemperature.KELVIN,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    DimplexSensorEntityDescription(
+        key="second_heat_generator_limit",
+        variable_id=VarID.SECOND_HEAT_GENERATOR_LIMIT,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
 )
 
 
@@ -390,9 +528,12 @@ async def async_setup_entry(
     """Set up Dimplex sensor entities."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    async_add_entities(
-        DimplexSensor(coordinator, description)
-        for description in SENSOR_DESCRIPTIONS
+    coordinator.async_add_supported(
+        async_add_entities,
+        [
+            (description.variable_id, partial(DimplexSensor, coordinator, description))
+            for description in SENSOR_DESCRIPTIONS
+        ],
     )
 
 
@@ -437,7 +578,15 @@ class DimplexSensor(CoordinatorEntity[DimplexCoordinator], SensorEntity):
                 scale=desc.scale,
             )
 
-        return self.coordinator.get_value(
-            desc.variable_id,
-            scale=desc.scale,
-        )
+        scale = desc.scale
+        if desc.unit_variable_id:
+            unit = self.coordinator.get_value(desc.unit_variable_id)
+            if unit is None and self.coordinator.is_supported(desc.unit_variable_id):
+                # Guessing the unit could look like a meter reset
+                return None
+            if str(unit) == "2":
+                scale *= 100
+        value = self.coordinator.get_value(desc.variable_id, scale=scale)
+        if value is not None and desc.offset:
+            return float(value) + desc.offset
+        return value

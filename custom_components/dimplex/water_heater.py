@@ -1,6 +1,7 @@
 """Water heater platform for Dimplex integration."""
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from homeassistant.components.water_heater import (
@@ -31,7 +32,10 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Dimplex water heater entity."""
     coordinator: DimplexCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([DimplexWaterHeater(coordinator)])
+    coordinator.async_add_supported(
+        async_add_entities,
+        [(VarID.WW_SETPOINT, partial(DimplexWaterHeater, coordinator))],
+    )
 
 
 class DimplexWaterHeater(CoordinatorEntity[DimplexCoordinator], WaterHeaterEntity):

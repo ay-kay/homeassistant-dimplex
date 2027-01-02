@@ -114,6 +114,57 @@
       },
       "hot_water_status": {
         "name": "Hot Water Status"
+      },
+      "temperature_outdoor": {
+        "name": "Outdoor Temperature"
+      },
+      "electrical_power": {
+        "name": "Electrical Power"
+      },
+      "electrical_energy_year": {
+        "name": "Electrical Energy This Year"
+      },
+      "performance_factor_month": {
+        "name": "Performance Factor This Month"
+      },
+      "performance_factor_year": {
+        "name": "Performance Factor This Year"
+      },
+      "thermal_power": {
+        "name": "Thermal Power"
+      },
+      "compressor_frequency": {
+        "name": "Compressor Frequency"
+      },
+      "flow_rate": {
+        "name": "Flow Rate"
+      },
+      "system_pressure": {
+        "name": "System Pressure"
+      },
+      "second_heat_generator_runtime": {
+        "name": "Second Heat Generator Runtime"
+      },
+      "heating_curve_endpoint": {
+        "name": "Heating Curve End Point"
+      },
+      "heating_curve_shift": {
+        "name": "Heating Curve Shift"
+      },
+      "heating_hysteresis": {
+        "name": "Heating Hysteresis"
+      },
+      "second_heat_generator_limit": {
+        "name": "Second Heat Generator Limit Temperature"
+      },
+      "wp_fault_description": {
+        "name": "Fault Description"
+      },
+      "sensor_fault": {
+        "name": "Sensor Fault"
+      },
+      "defrost_count": {
+        "name": "Defrost Cycles"
       }
     },
     "water_heater": {
