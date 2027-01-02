@@ -86,9 +86,14 @@ class DimplexCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         the next poll. A variable without a value for longer than
         MAX_MISSED_POLLS does turn unknown.
         """
+        # Not part of the loop below: a variable that was left out for longer is
+        # no longer in self.data when it comes back.
+        for variable_id in list(self._missed_polls):
+            if (data.get(variable_id) or {}).get("value") is not None:
+                del self._missed_polls[variable_id]
+
         for variable_id, last in (self.data or {}).items():
             if (data.get(variable_id) or {}).get("value") is not None:
-                self._missed_polls.pop(variable_id, None)
                 continue
             if (last or {}).get("value") is None:
                 continue

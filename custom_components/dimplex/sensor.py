@@ -571,11 +571,13 @@ class DimplexSensor(CoordinatorEntity[DimplexCoordinator], SensorEntity):
             )
 
         scale = desc.scale
-        if (
-            desc.unit_variable_id
-            and str(self.coordinator.get_value(desc.unit_variable_id)) == "2"
-        ):
-            scale *= 100
+        if desc.unit_variable_id:
+            unit = self.coordinator.get_value(desc.unit_variable_id)
+            if unit is None and self.coordinator.is_supported(desc.unit_variable_id):
+                # Guessing the unit could look like a meter reset
+                return None
+            if str(unit) == "2":
+                scale *= 100
         value = self.coordinator.get_value(desc.variable_id, scale=scale)
         if value is not None and desc.offset:
             return float(value) + desc.offset
